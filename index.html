@@ -547,8 +547,7 @@ if (!vid) return;
 document.getElementById('videoDisplay').innerHTML = `
 <h2 style="margin-top:0.5rem; color: var(--green-dark);">${vid.title}</h2>
 <div class="video-wrapper">
-<iframe src="${vid.embedUrl}" allowfullscreen></iframe>
-</div>
+<iframe src="${vid.embedUrl ? `<div class="video-wrapper"><iframe src="${vid.embedUrl}" allowfullscreen></iframe></div>` : `<p style="color:var(--muted);">رابط الفيديو غير متوفر.</p>`}
 `;
 renderQuestions();
 }
