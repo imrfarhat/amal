@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>منصة الإمام السيد موسى الصدر</title>
+<style>
+:root {
+--green-dark: #0f5132;
+--green-main: #157347;
+--green-soft: #e9f5ee;
+--red-main: #b02a37;
+--red-soft: #fdf2f3;
+--bg: #f6f8f7;
+--card: #ffffff;
+--text: #1e293b;
+--muted: #5c6b73;
+--border: #dce5e0;
+}
+
+* {
+box-sizing: border-box;
+font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+margin: 0;
+background-color: var(--bg);
+color: var(--text);
+line-height: 1.65;
+}
+
+.top-stripe {
+height: 5px;
+background: linear-gradient(90deg, var(--green-dark) 0%, var(--green-main) 65%, var(--red-main) 100%);
+}
+
+header {
+background: linear-gradient(135deg, var(--green-dark), var(--green-main));
+color: white;
+padding: 1.1rem 1.5rem;
+box-shadow: 0 3px 10px rgba(15, 81, 50, 0.15);
+}
+
+.header-container {
+max-width: 1120px;
+margin: 0 auto;
+display: flex;
+flex-wrap: wrap;
+justify-content: space-between;
+align-items: center;
+gap: 1rem;
+}
+
+.brand {
+display: flex;
+align-items: center;
+gap: 0.9rem;
+}
+
+.avatar-sadr {
+width: 58px;
+height: 58px;
+border-radius: 50%;
+object-fit: cover;
+border: 2px solid #ffffff;
+background: #ffffff;
+flex-shrink: 0;
+}
+
+.logo-amal {
+height: 46px;
+width: auto;
+max-width: 72px;
+object-fit: contain;
+background: rgba(255, 255, 255, 0.92);
+padding: 4px 6px;
+border-radius: 8px;
+border: 1px solid rgba(255, 255, 255, 0.4);
+flex-shrink: 0;
+}
+
+.brand h1 {
+margin: 0;
+font-size: 1.45rem;
+}
+
+.brand p {
+margin: 0.15rem 0 0;
+font-size: 0.9rem;
+color: #dcfce7;
+}
+
+.admin-btn {
+background: rgba(255, 255, 255, 0.14);
+border: 1px solid rgba(255, 255, 255, 0.45);
+color: white;
+padding: 0.55rem 1rem;
+border-radius: 8px;
+cursor: pointer;
+font-size: 0.9rem;
+font-weight: 600;
+transition: 0.2s;
+}
+
+.admin-btn:hover {
+background: rgba(255, 255, 255, 0.24);
+}
+
+.admin-active {
+background: var(--red-main);
+border-color: #f8d7da;
+}
+
+nav {
+background: var(--card);
+border-bottom: 2px solid var(--border);
+position: sticky;
+top: 0;
+z-index: 10;
+}
+
+.nav-tabs {
+max-width: 1120px;
+margin: 0 auto;
+display: flex;
+gap: 0.5rem;
+padding: 0.6rem 1rem;
+overflow-x: auto;
+}
+
+.tab-btn {
+background: none;
+border: none;
+padding: 0.6rem 1.2rem;
+font-size: 1rem;
+font-weight: 600;
+color: var(--muted);
+border-radius: 8px;
+cursor: pointer;
+white-space: nowrap;
+transition: 0.2s;
+}
+
+.tab-btn.active {
+background: var(--green-soft);
+color: var(--green-dark);
+border-bottom: 2px solid var(--red-main);
+}
+
+main {
+max-width: 1120px;
+margin: 2rem auto;
+padding: 0 1rem;
+}
+
+.section {
+display: none;
+}
+
+.section.active {
+display: block;
+}
+
+.card {
+background: var(--card);
+border: 1px solid var(--border);
+border-radius: 12px;
+padding: 1.5rem;
+margin-bottom: 1.5rem;
+box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+.btn {
+background: var(--green-main);
+color: white;
+border: none;
+padding: 0.6rem 1.25rem;
+border-radius: 8px;
+cursor: pointer;
+font-size: 0.95rem;
+font-weight: 600;
+transition: 0.2s;
+}
+
+.btn:hover {
+background: var(--green-dark);
+}
+
+.btn-red {
+background: var(--red-main);
+}
+
+.btn-red:hover {
+background: #8c1d28;
+}
+
+.btn-outline {
+background: transparent;
+border: 1px solid var(--green-main);
+color: var(--green-main);
+}
+
+input, textarea, select {
+width: 100%;
+padding: 0.7rem;
+border: 1px solid #cbd5e1;
+border-radius: 8px;
+margin-bottom: 0.8rem;
+font-size: 0.95rem;
+}
+
+input:focus, textarea:focus, select:focus {
+outline: none;
+border-color: var(--green-main);
+}
+
+.video-wrapper {
+position: relative;
+padding-bottom: 56.25%;
+height: 0;
+overflow: hidden;
+border-radius: 10px;
+background: #000;
+margin-bottom: 1rem;
+}
+
+.video-wrapper iframe {
+position: absolute;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+border: 0;
+}
+
+.qa-item {
+border-bottom: 1px solid var(--border);
+padding: 1rem 0;
+}
+
+.qa-item:last-child {
+border-bottom: none;
+}
+
+.q-header {
+display: flex;
+justify-content: space-between;
+font-size: 0.85rem;
+color: var(--muted);
+margin-bottom: 0.3rem;
+}
+
+.q-text {
+font-weight: 600;
+font-size: 1.05rem;
+margin: 0.3rem 0;
+}
+
+.answer-box {
+background: var(--green-soft);
+border-right: 4px solid var(--green-main);
+padding: 0.85rem 1rem;
+border-radius: 8px;
+margin-top: 0.6rem;
+}
+
+.badge-answerer {
+background: var(--red-main);
+color: white;
+font-size: 0.78rem;
+padding: 0.2rem 0.6rem;
+border-radius: 5px;
+font-weight: 600;
+}
+
+.lessons-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+gap: 1.2rem;
+}
+
+.lesson-card h3 {
+margin-top: 0;
+color: var(--green-dark);
+}
+
+.tag {
+display: inline-block;
+background: var(--green-soft);
+color: var(--green-dark);
+border: 1px solid #b7e4c7;
+font-size: 0.8rem;
+padding: 0.2rem 0.65rem;
+border-radius: 6px;
+margin-bottom: 0.6rem;
+font-weight: 600;
+}
+
+.gallery-grid {
+display: grid;
+grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+gap: 1rem;
+}
+
+.gallery-item {
+border-radius: 10px;
+overflow: hidden;
+border: 1px solid var(--border);
+background: white;
+cursor: pointer;
+}
+
+.gallery-item img {
+width: 100%;
+height: 190px;
+object-fit: cover;
+display: block;
+}
+
+.gallery-caption {
+padding: 0.7rem;
+font-size: 0.9rem;
+text-align: center;
+font-weight: 500;
+}
+
+.admin-only {
+display: none;
+border: 2px dashed var(--red-main);
+background: var(--red-soft);
+}
+
+body.is-admin .admin-only {
+display: block;
+}
+
+.modal {
+display: none;
+position: fixed;
+inset: 0;
+background: rgba(0, 0, 0, 0.75);
+justify-content: center;
+align-items: center;
+z-index: 100;
+padding: 1rem;
+}
+
+.modal-content {
+background: white;
+padding: 1.5rem;
+border-radius: 12px;
+max-width: 700px;
+width: 100%;
+max-height: 85vh;
+overflow-y: auto;
+}
+
+.modal-content img {
+width: 100%;
+border-radius: 8px;
+}
+
+.status-bar {
+font-size: 0.85rem;
+color: var(--muted);
+margin-bottom: 1rem;
+}
+</style>
+</head>
+<body>
+<div class="top-stripe"></div>
+
+<header>
+<div class="header-container">
+<div class="brand">
+<img src="sadr.jpg" alt="الإمام السيد موسى الصدر" class="avatar-sadr" onerror="this.style.display='none'" />
+<div>
+<h1>منصة الإمام السيد موسى الصدر</h1>
+<p>دروس مرئية، نصوص وملفات خطية، صور، ومساحة أسئلة يجيب عنها أستاذ حسن سلمان</p>
+</div>
+<img src="amal.png" alt="شعار حركة أمل" class="logo-amal" onerror="this.style.display='none'" />
+</div>
+<button id="adminToggleBtn" class="admin-btn" onclick="toggleAdmin()">🔒 دخول الإدارة / أستاذ حسن سلمان</button>
+</div>
+</header>
+
+<nav>
+<div class="nav-tabs">
+<button class="tab-btn active" onclick="switchTab('videos', this)">🎥 الفيديوهات والأسئلة</button>
+<button class="tab-btn" onclick="switchTab('lessons', this)">📚 الدروس المكتوبة والخطية</button>
+<button class="tab-btn" onclick="switchTab('gallery', this)">🖼️ معرض الصور</button>
+</div>
+</nav>
+
+<main>
+<div id="syncStatus" class="status-bar">⏳ جارٍ تحميل البيانات...</div>
+
+<section id="videos" class="section active">
+<div class="card admin-only">
+<h3>➕ إضافة فيديو جديد (خاص بالإدارة)</h3>
+<input type="text" id="vidTitle" placeholder="عنوان الفيديو أو الدرس" />
+<input type="text" id="vidUrl" placeholder="رابط فيديو يوتيوب (مثال: https://www.youtube.com/watch?v=...)" />
+<button class="btn btn-red" onclick="addVideo()">نشر الفيديو</button>
+</div>
+
+<div class="card">
+<label for="videoSelector"><strong>اختر الفيديو:</strong></label>
+<select id="videoSelector" onchange="renderCurrentVideo()"></select>
+<div id="videoDisplay"></div>
+</div>
+
+<div class="card">
+<h3>💬 الأسئلة والأجوبة</h3>
+<p style="color: var(--muted); font-size: 0.9rem;">يمكن لأي زائر كتابة سؤاله هنا، ويتولى <strong>أستاذ حسن سلمان</strong> الإجابة عليه.</p>
+
+<input type="text" id="askerName" placeholder="الاسم الكريم" />
+<textarea id="questionText" rows="3" placeholder="اكتب سؤالك بوضوح هنا..."></textarea>
+<button class="btn" onclick="submitQuestion()">إرسال السؤال</button>
+
+<hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);" />
+<div id="qaList"></div>
+</div>
+</section>
+
+<section id="lessons" class="section">
+<div class="card admin-only">
+<h3>➕ إضافة درس مكتوب أو ملف خطي (خاص بالإدارة)</h3>
+<input type="text" id="lessonTitle" placeholder="عنوان الدرس" />
+<select id="lessonType">
+<option value="درس مكتوب">درس مكتوب</option>
+<option value="ملف خطي / PDF">ملف خطي / PDF</option>
+</select>
+<textarea id="lessonBody" rows="4" placeholder="اكتب نص الدرس أو الملخص هنا..."></textarea>
+<input type="text" id="lessonFileUrl" placeholder="رابط تحميل الملف الخطي أو PDF (اختياري)" />
+<button class="btn btn-red" onclick="addLesson()">نشر الدرس</button>
+</div>
+
+<div class="lessons-grid" id="lessonsContainer"></div>
+</section>
+
+<section id="gallery" class="section">
+<div class="card admin-only">
+<h3>➕ إضافة صورة للمعرض (خاص بالإدارة)</h3>
+<input type="text" id="imgCaption" placeholder="وصف الصورة" />
+<input type="text" id="imgUrl" placeholder="اسم ملف الصورة أو رابطها (مثال: photo1.jpg)" />
+<button class="btn btn-red" onclick="addImage()">إضافة الصورة</button>
+</div>
+
+<div class="gallery-grid" id="galleryContainer"></div>
+</section>
+</main>
+
+<div id="viewerModal" class="modal" onclick="closeModal(event)">
+<div class="modal-content" id="modalBody"></div>
+</div>
+
+<script>
+// ضع هنا رابط Web App الذي نسخته من Google Apps Script
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC3sUM5_fp_2UlffXpqbBst31IEeUMhgDyUqaeNN4T0wbfMKDwyn9ABchta55NIHR/exec";
+const ADMIN_PIN = "1234";
+
+let isAdmin = false;
+let videos = [];
+let questions = [];
+let lessons = [];
+let gallery = [];
+
+function setStatus(msg) {
+document.getElementById('syncStatus').textContent = msg;
+}
+
+
+
+
+
+async function postAction(payload) {
+if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) return;
+await fetch(SCRIPT_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify(payload)
+});
+}
+
+function renderAll() {
+renderVideoSelector();
+renderLessons();
+renderGallery();
+}
+
+function switchTab(tabId, btn) {
+document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+document.getElementById(tabId).classList.add('active');
+btn.classList.add('active');
+}
+
+function toggleAdmin() {
+if (isAdmin) {
+isAdmin = false;
+document.body.classList.remove('is-admin');
+document.getElementById('adminToggleBtn').textContent = "🔒 دخول الإدارة / أستاذ حسن سلمان";
+document.getElementById('adminToggleBtn').classList.remove('admin-active');
+renderQuestions();
+return;
+}
+
+const pin = prompt("أدخل الرمز السري الخاص بالإدارة / أستاذ حسن سلمان:");
+if (pin === ADMIN_PIN) {
+isAdmin = true;
+document.body.classList.add('is-admin');
+document.getElementById('adminToggleBtn').textContent = "✅ وضع الإدارة مفعّل (اضغط للخروج)";
+document.getElementById('adminToggleBtn').classList.add('admin-active');
+renderQuestions();
+} else if (pin !== null) {
+alert("الرمز السري غير صحيح!");
+}
+}
+
+function convertYoutubeUrl(url) {
+const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+const match = url.match(regExp);
+return (match && match[2].length === 11)
+? `https://www.youtube.com/embed/${match[2]}`
+: url;
+}
+
+function renderVideoSelector() {
+const select = document.getElementById('videoSelector');
+if (!videos.length) {
+select.innerHTML = `<option value="">لا توجد فيديوهات مضافة بعد</option>`;
+document.getElementById('videoDisplay').innerHTML = `<p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>`;
+renderQuestions();
+return;
+}
+select.innerHTML = videos.map(v => `<option value="${v.id}">${v.title}</option>`).join('');
+renderCurrentVideo();
+}
+
+function renderCurrentVideo() {
+const selectedId = document.getElementById('videoSelector').value;
+const vid = videos.find(v => String(v.id) === String(selectedId));
+if (!vid) return;
+
+document.getElementById('videoDisplay').innerHTML = `
+<h2 style="margin-top:0.5rem; color: var(--green-dark);">${vid.title}</h2>
+<div class="video-wrapper">
+<iframe src="${vid.embedUrl}" allowfullscreen></iframe>
+</div>
+`;
+renderQuestions();
+}
+
+async function addVideo() {
+const title = document.getElementById('vidTitle').value.trim();
+const rawUrl = document.getElementById('vidUrl').value.trim();
+if (!title || !rawUrl) return alert("يرجى إدخال عنوان الفيديو والرابط.");
+
+const newVid = {
+id: Date.now(),
+title,
+embedUrl: convertYoutubeUrl(rawUrl)
+};
+
+videos.push(newVid);
+document.getElementById('vidTitle').value = "";
+document.getElementById('vidUrl').value = "";
+renderVideoSelector();
+await postAction({ action: "addVideo", ...newVid });
+}
+
+async function submitQuestion() {
+const name = document.getElementById('askerName').value.trim() || "زائر";
+const text = document.getElementById('questionText').value.trim();
+const videoId = document.getElementById('videoSelector').value || "0";
+
+if (!text) return alert("يرجى كتابة السؤال أولاً.");
+
+const newQ = {
+id: Date.now(),
+videoId,
+name,
+question: text,
+answer: "",
+date: new Date().toISOString().split('T')[0]
+};
+
+questions.unshift(newQ);
+document.getElementById('questionText').value = "";
+renderQuestions();
+await postAction({ action: "addQuestion", ...newQ });
+}
+
+async function saveAnswer(qId) {
+const input = document.getElementById(`ans-input-${qId}`);
+const q = questions.find(item => String(item.id) === String(qId));
+if (q && input) {
+q.answer = input.value.trim();
+renderQuestions();
+await postAction({ action: "saveAnswer", id: q.id, answer: q.answer });
+}
+}
+
+function renderQuestions() {
+const videoId = document.getElementById('videoSelector').value || "0";
+const filtered = questions.filter(q => String(q.videoId) === String(videoId));
+const container = document.getElementById('qaList');
+
+if (!filtered.length) {
+container.innerHTML = `<p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>`;
+return;
+}
+
+container.innerHTML = filtered.map(q => `
+<div class="qa-item">
+<div class="q-header">
+<span>👤 <strong>${q.name}</strong></span>
+<span>${q.date}</span>
+</div>
+<p class="q-text">${q.question}</p>
+${q.answer ? `
+<div class="answer-box">
+<span class="badge-answerer">إجابة أستاذ حسن سلمان</span>
+<p style="margin:0.45rem 0 0;">${q.answer}</p>
+</div>
+` : `<small style="color:var(--muted);">⏳ بانتظار إجابة أستاذ حسن سلمان...</small>`}
+
+${isAdmin ? `
+<div style="margin-top:0.8rem;">
+<textarea id="ans-input-${q.id}" rows="2" placeholder="اكتب أو عدّل إجابة أستاذ حسن سلمان هنا...">${q.answer || ""}</textarea>
+<button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer('${q.id}')">حفظ الإجابة</button>
+</div>
+` : ''}
+</div>
+`).join('');
+}
+
+function renderLessons() {
+const container = document.getElementById('lessonsContainer');
+if (!lessons.length) {
+container.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد دروس مكتوبة أو ملفات خطية مضافة بعد.</p></div>`;
+return;
+}
+container.innerHTML = lessons.map(l => `
+<div class="card lesson-card">
+<span class="tag">${l.type}</span>
+<h3>${l.title}</h3>
+<p style="color:var(--muted);">${String(l.content || "").substring(0, 105)}...</p>
+<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:1rem;">
+<button class="btn" onclick="openLessonModal('${l.id}')">📖 قراءة النص</button>
+${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn btn-outline" style="text-decoration:none;">⬇️ تحميل الملف</a>` : ''}
+</div>
+</div>
+`).join('');
+}
+
+async function addLesson() {
+const title = document.getElementById('lessonTitle').value.trim();
+const type = document.getElementById('lessonType').value;
+const content = document.getElementById('lessonBody').value.trim();
+const fileUrl = document.getElementById('lessonFileUrl').value.trim();
+
+if (!title || !content) return alert("يرجى إدخال عنوان الدرس ومحتواه.");
+
+const newLesson = { id: Date.now(), title, type, content, fileUrl };
+lessons.unshift(newLesson);
+document.getElementById('lessonTitle').value = "";
+document.getElementById('lessonBody').value = "";
+document.getElementById('lessonFileUrl').value = "";
+renderLessons();
+await postAction({ action: "addLesson", ...newLesson });
+}
+
+function openLessonModal(id) {
+const l = lessons.find(item => String(item.id) === String(id));
+if (!l) return;
+document.getElementById('modalBody').innerHTML = `
+<span class="tag">${l.type}</span>
+<h2 style="color: var(--green-dark);">${l.title}</h2>
+<p style="white-space: pre-line; font-size:1.05rem;">${l.content}</p>
+${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
+`;
+document.getElementById('viewerModal').style.display = 'flex';
+}
+
+function renderGallery() {
+const container = document.getElementById('galleryContainer');
+if (!gallery.length) {
+container.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>`;
+return;
+}
+container.innerHTML = gallery.map((img, idx) => `
+<div class="gallery-item" onclick="openImageModal(${idx})">
+<img src="${img.url}" alt="${img.caption}" onerror="this.closest('.gallery-item').style.display='none'" />
+<div class="gallery-caption">${img.caption}</div>
+</div>
+`).join('');
+}
+
+async function addImage() {
+const caption = document.getElementById('imgCaption').value.trim();
+const url = document.getElementById('imgUrl').value.trim();
+if (!url) return alert("يرجى إدخال اسم ملف الصورة أو رابطها.");
+
+const newImg = { caption: caption || "صورة", url };
+gallery.unshift(newImg);
+document.getElementById('imgCaption').value = "";
+document.getElementById('imgUrl').value = "";
+renderGallery();
+await postAction({ action: "addImage", ...newImg });
+}
+
+function openImageModal(idx) {
+const img = gallery[idx];
+document.getElementById('modalBody').innerHTML = `
+<img src="${img.url}" alt="${img.caption}" />
+<p style="text-align:center; font-weight:600; margin-top:0.8rem;">${img.caption}</p>
+`;
+document.getElementById('viewerModal').style.display = 'flex';
+}
+
+function closeModal(e) {
+if (e.target.id === 'viewerModal') {
+document.getElementById('viewerModal').style.display = 'none';
+}
+}
+function loadAllData() {
+if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) {
+setStatus("⚠️ لم يتم وضع رابط Google Apps Script بعد (البيانات الحالية محلية مؤقتة).");
+if (typeof renderAll === "function") renderAll();
+return;
+}
+
+setStatus("⏳ جارٍ مزامنة البيانات من Google Sheets...");
+const cbName = "sadrCallback_" + Date.now();
+
+window[cbName] = function(data) {
+try {
+videos = data.videos || [];
+questions = (data.questions || []).slice().reverse();
+lessons = (data.lessons || []).slice().reverse();
+gallery = (data.gallery || []).slice().reverse();
+setStatus("✅ تم تحميل البيانات بنجاح من Google Sheets.");
+if (typeof renderAll === "function") renderAll();
+} finally {
+delete window[cbName];
+const el = document.getElementById(cbName);
+if (el) el.remove();
+}
+};
+
+const script = document.createElement("script");
+script.id = cbName;
+script.src = `${SCRIPT_URL}?action=all&callback=${cbName}`;
+script.onerror = function() {
+delete window[cbName];
+setStatus("❌ تعذّر الاتصال بـ Google Sheets.");
+};
+document.body.appendChild(script);
+}
+
+loadAllData();
+</script>
+</body>
+</html>
