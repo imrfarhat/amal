@@ -235,12 +235,31 @@ border: 0;
 }
 
 .qa-item {
-border-bottom: 1px solid var(--border);
-padding: 1rem 0;
+border: 1px solid var(--border);
+background: #fafcfb;
+border-radius: 10px;
+padding: 1rem 1.1rem;
+margin-bottom: 1rem;
 }
 
 .qa-item:last-child {
-border-bottom: none;
+margin-bottom: 0;
+}
+
+.qa-pair-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+gap: 0.9rem;
+margin-top: 0.6rem;
+align-items: start;
+}
+
+.question-box {
+background: #ffffff;
+border: 1px solid #d5e0db;
+border-right: 4px solid var(--green-dark);
+padding: 0.8rem 1rem;
+border-radius: 8px;
 }
 
 .q-header {
@@ -248,21 +267,33 @@ display: flex;
 justify-content: space-between;
 font-size: 0.85rem;
 color: var(--muted);
-margin-bottom: 0.3rem;
+margin-bottom: 0.35rem;
+gap: 0.5rem;
 }
 
 .q-text {
 font-weight: 600;
-font-size: 1.05rem;
-margin: 0.3rem 0;
+font-size: 1.02rem;
+margin: 0.25rem 0 0;
+color: var(--text);
+white-space: pre-line;
 }
 
 .answer-box {
 background: var(--green-soft);
+border: 1px solid #bfe3cd;
 border-right: 4px solid var(--green-main);
 padding: 0.85rem 1rem;
 border-radius: 8px;
-margin-top: 0.6rem;
+}
+
+.answer-pending-box {
+background: #f8fafc;
+border: 1px dashed #cbd5e1;
+padding: 0.85rem 1rem;
+border-radius: 8px;
+color: var(--muted);
+font-size: 0.9rem;
 }
 
 .badge-answerer {
@@ -272,6 +303,7 @@ font-size: 0.78rem;
 padding: 0.2rem 0.6rem;
 border-radius: 5px;
 font-weight: 600;
+display: inline-block;
 }
 
 .lessons-grid {
@@ -387,8 +419,9 @@ margin-bottom: 1rem;
 
 <nav>
 <div class="nav-tabs">
-<button class="tab-btn active" onclick="switchTab('videos', this)">🎥 الفيديوهات والأسئلة</button>
+<button class="tab-btn active" onclick="switchTab('videos', this)">🎥 الفيديوهات</button>
 <button class="tab-btn" onclick="switchTab('lessons', this)">📚 الدروس المكتوبة والخطية</button>
+<button class="tab-btn" onclick="switchTab('qa', this)">💬 أسئلة وأجوبة</button>
 <button class="tab-btn" onclick="switchTab('gallery', this)">🖼️ معرض الصور</button>
 </div>
 </nav>
@@ -409,18 +442,6 @@ margin-bottom: 1rem;
 <select id="videoSelector" onchange="renderCurrentVideo()"></select>
 <div id="videoDisplay"></div>
 </div>
-
-<div class="card">
-<h3>💬 الأسئلة والأجوبة</h3>
-<p style="color: var(--muted); font-size: 0.9rem;">يمكن لأي زائر كتابة سؤاله هنا، ويتولى <strong>أستاذ حسن سلمان</strong> الإجابة عليه.</p>
-
-<input type="text" id="askerName" placeholder="الاسم الكريم" />
-<textarea id="questionText" rows="3" placeholder="اكتب سؤالك بوضوح هنا..."></textarea>
-<button class="btn" onclick="submitQuestion()">إرسال السؤال</button>
-
-<hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);" />
-<div id="qaList"></div>
-</div>
 </section>
 
 <section id="lessons" class="section">
@@ -437,6 +458,20 @@ margin-bottom: 1rem;
 </div>
 
 <div class="lessons-grid" id="lessonsContainer"></div>
+</section>
+
+<section id="qa" class="section">
+<div class="card">
+<h3>💬 أسئلة وأجوبة</h3>
+<p style="color: var(--muted); font-size: 0.92rem;">مساحة مخصصة لطرح الأسئلة وإجابة <strong>أستاذ حسن سلمان</strong> عليها، مع بقاء كل سؤال وجوابه ظاهرين معاً للجميع.</p>
+
+<input type="text" id="askerName" placeholder="الاسم الكريم (اختياري)" />
+<textarea id="questionText" rows="3" placeholder="اكتب سؤالك بوضوح هنا..."></textarea>
+<button class="btn" onclick="submitQuestion()">إرسال السؤال</button>
+
+<hr style="margin: 1.5rem 0; border: 0; border-top: 1px solid var(--border);" />
+<div id="qaList"></div>
+</div>
 </section>
 
 <section id="gallery" class="section">
@@ -456,7 +491,6 @@ margin-bottom: 1rem;
 </div>
 
 <script>
-// ضع هنا رابط Web App الذي نسخته من Google Apps Script
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxrC3sUM5_fp_2UlffXpqbBst31IEeUMhgDyUqaeNN4T0wbfMKDwyn9ABchta55NIHR/exec";
 const ADMIN_PIN = "1234";
 
@@ -469,10 +503,6 @@ let gallery = [];
 function setStatus(msg) {
 document.getElementById('syncStatus').textContent = msg;
 }
-
-
-
-
 
 async function postAction(payload) {
 if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) return;
@@ -487,6 +517,7 @@ body: JSON.stringify(payload)
 function renderAll() {
 renderVideoSelector();
 renderLessons();
+renderQuestions();
 renderGallery();
 }
 
@@ -494,7 +525,7 @@ function switchTab(tabId, btn) {
 document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
 document.getElementById(tabId).classList.add('active');
-btn.classList.add('active');
+if (btn) btn.classList.add('active');
 }
 
 function toggleAdmin() {
@@ -520,36 +551,72 @@ alert("الرمز السري غير صحيح!");
 }
 
 function convertYoutubeUrl(url) {
-const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-const match = url.match(regExp);
-return (match && match[2].length === 11)
-? `https://www.youtube.com/embed/${match[2]}`
-: url;
+if (!url) return '';
+let raw = String(url).trim();
+
+// إذا كان النص عبارة عن كود iframe كامل منسوخ من يوتيوب، نستخرج src منه
+const iframeSrcMatch = raw.match(/src=["']([^"']+)["']/i);
+if (iframeSrcMatch && iframeSrcMatch[1]) {
+raw = iframeSrcMatch[1].trim();
+}
+
+if (raw.includes('/embed/')) {
+return raw.split('?')[0] ? raw : '';
+}
+
+const shortMatch = raw.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+if (shortMatch && shortMatch[1]) {
+return https://www.youtube.com/embed/${shortMatch[1]};
+}
+
+const shortsMatch = raw.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
+if (shortsMatch && shortsMatch[1]) {
+return https://www.youtube.com/embed/${shortsMatch[1]};
+}
+
+const watchMatch = raw.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+if (watchMatch && watchMatch[1]) {
+return https://www.youtube.com/embed/${watchMatch[1]};
+}
+
+if (/^https?:\/\//i.test(raw)) {
+return raw;
+}
+
+return '';
+}
+
+function getVideoEmbedValue(vid) {
+if (!vid) return '';
+return vid.embedUrl || vid.embedurl || vid.url || vid.videoUrl || '';
 }
 
 function renderVideoSelector() {
 const select = document.getElementById('videoSelector');
 if (!videos.length) {
-select.innerHTML = `<option value="">لا توجد فيديوهات مضافة بعد</option>`;
-document.getElementById('videoDisplay').innerHTML = `<p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>`;
-renderQuestions();
+select.innerHTML = <option value="">لا توجد فيديوهات مضافة بعد</option>;
+document.getElementById('videoDisplay').innerHTML = <p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>;
 return;
 }
-select.innerHTML = videos.map(v => `<option value="${v.id}">${v.title}</option>`).join('');
+select.innerHTML = videos.map((v, idx) => <option value="${v.id ?? idx}">${v.title || 'فيديو بدون عنوان'}</option>).join('');
 renderCurrentVideo();
 }
 
 function renderCurrentVideo() {
-const selectedId = document.getElementById('videoSelector').value;
-const vid = videos.find(v => String(v.id) === String(selectedId));
+const select = document.getElementById('videoSelector');
+const selectedId = select ? select.value : '';
+const vid = videos.find((v, idx) => String(v.id ?? idx) === String(selectedId)) || videos[0];
 if (!vid) return;
 
+const rawEmbed = getVideoEmbedValue(vid);
+const safeEmbed = convertYoutubeUrl(rawEmbed);
+
 document.getElementById('videoDisplay').innerHTML = `
-<h2 style="margin-top:0.5rem; color: var(--green-dark);">${vid.title}</h2>
-<div class="video-wrapper">
-<iframe src="${vid.embedUrl ? `<div class="video-wrapper"><iframe src="${vid.embedUrl}" allowfullscreen></iframe></div>` : `<p style="color:var(--muted);">رابط الفيديو غير متوفر.</p>`}
+<h2 style="margin-top:0.5rem; color: var(--green-dark);">${vid.title || 'فيديو'}</h2>
+${safeEmbed
+? <div class="video-wrapper"><iframe src="${safeEmbed}" title="${vid.title || 'فيديو'}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
+: <p style="color:var(--muted);">رابط الفيديو غير متوفر أو غير صالح.</p>}
 `;
-renderQuestions();
 }
 
 async function addVideo() {
@@ -557,29 +624,34 @@ const title = document.getElementById('vidTitle').value.trim();
 const rawUrl = document.getElementById('vidUrl').value.trim();
 if (!title || !rawUrl) return alert("يرجى إدخال عنوان الفيديو والرابط.");
 
+const converted = convertYoutubeUrl(rawUrl);
+if (!converted) return alert("تعذّر التعرّف على رابط الفيديو، تأكد من لصق رابط يوتيوب صحيح.");
+
 const newVid = {
 id: Date.now(),
 title,
-embedUrl: convertYoutubeUrl(rawUrl)
+embedUrl: converted
 };
 
 videos.push(newVid);
 document.getElementById('vidTitle').value = "";
 document.getElementById('vidUrl').value = "";
 renderVideoSelector();
+if (document.getElementById('videoSelector')) {
+document.getElementById('videoSelector').value = String(newVid.id);
+renderCurrentVideo();
+}
 await postAction({ action: "addVideo", ...newVid });
 }
 
 async function submitQuestion() {
 const name = document.getElementById('askerName').value.trim() || "زائر";
 const text = document.getElementById('questionText').value.trim();
-const videoId = document.getElementById('videoSelector').value || "0";
 
 if (!text) return alert("يرجى كتابة السؤال أولاً.");
 
 const newQ = {
 id: Date.now(),
-videoId,
 name,
 question: text,
 answer: "",
@@ -593,7 +665,7 @@ await postAction({ action: "addQuestion", ...newQ });
 }
 
 async function saveAnswer(qId) {
-const input = document.getElementById(`ans-input-${qId}`);
+const input = document.getElementById(ans-input-${qId});
 const q = questions.find(item => String(item.id) === String(qId));
 if (q && input) {
 q.answer = input.value.trim();
@@ -603,109 +675,73 @@ await postAction({ action: "saveAnswer", id: q.id, answer: q.answer });
 }
 
 function renderQuestions() {
-const videoId = document.getElementById('videoSelector').value || "0";
-const filtered = questions.filter(q => String(q.videoId) === String(videoId));
 const container = document.getElementById('qaList');
+if (!container) return;
 
-if (!filtered.length) {
-container.innerHTML = `<p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>`;
+if (!questions.length) {
+container.innerHTML = <p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>;
 return;
 }
 
-container.innerHTML = filtered.map(q => `
+container.innerHTML = questions.map(q => {
+const qText = q.question || q.text || '';
+const qName = q.name || 'زائر';
+const qDate = q.date || '';
+const hasAnswer = Boolean(q.answer && String(q.answer).trim());
+
+return `
 <div class="qa-item">
+<div class="qa-pair-grid">
+<div class="question-box">
 <div class="q-header">
-<span>👤 <strong>${q.name}</strong></span>
-<span>${q.date}</span>
+<span>👤 <strong>${qName}</strong></span>
+<span>${qDate}</span>
 </div>
-<p class="q-text">${q.question}</p>
-${q.answer ? `
+<p class="q-text">${qText}</p>
+</div>
+
+${hasAnswer ? `
 <div class="answer-box">
 <span class="badge-answerer">إجابة أستاذ حسن سلمان</span>
-<p style="margin:0.45rem 0 0;">${q.answer}</p>
+<p style="margin:0.5rem 0 0; white-space:pre-line;">${q.answer}</p>
 </div>
-` : `<small style="color:var(--muted);">⏳ بانتظار إجابة أستاذ حسن سلمان...</small>`}
+` : `
+<div class="answer-pending-box">
+⏳ بانتظار إجابة أستاذ حسن سلمان...
+</div>
+`}
+</div>
 
 ${isAdmin ? `
-<div style="margin-top:0.8rem;">
+<div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1;">
 <textarea id="ans-input-${q.id}" rows="2" placeholder="اكتب أو عدّل إجابة أستاذ حسن سلمان هنا...">${q.answer || ""}</textarea>
 <button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer('${q.id}')">حفظ الإجابة</button>
 </div>
 ` : ''}
 </div>
-`).join('');
+`;
+}).join('');
 }
 
 function renderLessons() {
 const container = document.getElementById('lessonsContainer');
 if (!lessons.length) {
-container.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>`;
+container.innerHTML = <div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>;
 return;
 }
 
-container.innerHTML = lessons.map(l => {
-const lessonQs = (typeof questions !== 'undefined' ? questions : []).filter(
-q => String(q.lessonId || q.lesson_id || '') === String(l.id)
-);
-
-const qsHtml = lessonQs.map(q => `
-<div style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:8px; padding:0.6rem; margin-top:0.5rem;">
-<div style="font-size:0.9rem;"><strong>سؤال (${q.name || 'زائر'}):</strong> ${q.question || q.text || ''}</div>
-${q.answer ? `<div style="margin-top:0.35rem; color:#93c5fd; font-size:0.88rem;"><strong>الجواب:</strong> ${q.answer}</div>` : `<div style="margin-top:0.35rem; font-size:0.8rem; opacity:0.7;">بانتظار الجواب</div>`}
-</div>
-`).join('');
-
-return `
+container.innerHTML = lessons.map(l => `
 <div class="card lesson-card">
 <span class="tag">${l.type}</span>
 <h3>${l.title}</h3>
 <p style="color:var(--muted);">${String(l.content || "")}</p>
 <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;">
 <button class="btn" onclick="openLessonModal('${l.id}')">فتح الدرس</button>
-${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn">تحميل الملف</a>` : ''}
-</div>
-<div style="margin-top:1rem; padding-top:0.8rem; border-top:1px solid rgba(255,255,255,0.1);">
-<div style="font-weight:bold; font-size:0.9rem; margin-bottom:0.4rem;">اسأل حول هذا الدرس</div>
-<input id="lq-name-${l.id}" type="text" placeholder="اسمك (اختياري)" style="width:100%; margin-bottom:0.4rem; padding:0.4rem; border-radius:6px;">
-<textarea id="lq-text-${l.id}" rows="2" placeholder="اكتب سؤالك عن هذا الدرس..." style="width:100%; margin-bottom:0.4rem; padding:0.4rem; border-radius:6px;"></textarea>
-<button class="btn" onclick="submitLessonQuestion('${l.id}')">إرسال السؤال</button>
-<div>${qsHtml}</div>
+${l.fileUrl ? <a href="${l.fileUrl}" target="_blank" class="btn">تحميل الملف</a> : ''}
 </div>
 </div>
-`;
-}).join('');
+`).join('');
 }
-
-async function submitLessonQuestion(lessonId) {
-const nameEl = document.getElementById(`lq-name-${lessonId}`);
-const textEl = document.getElementById(`lq-text-${lessonId}`);
-const questionText = textEl ? textEl.value.trim() : '';
-const senderName = nameEl && nameEl.value.trim() ? nameEl.value.trim() : 'زائر';
-
-if (!questionText) return;
-
-const payload = {
-action: 'addQuestion',
-id: 'q_' + Date.now(),
-lessonId: lessonId,
-name: senderName,
-question: questionText,
-answer: ''
-};
-
-if (typeof questions !== 'undefined') {
-questions.unshift(payload);
-renderLessons();
-if (typeof renderQuestions === 'function') renderQuestions();
-}
-
-if (typeof postAction === 'function') {
-await postAction(payload);
-}
-
-if (textEl) textEl.value = '';
-}
-
 
 async function addLesson() {
 const title = document.getElementById('lessonTitle').value.trim();
@@ -731,7 +767,7 @@ document.getElementById('modalBody').innerHTML = `
 <span class="tag">${l.type}</span>
 <h2 style="color: var(--green-dark);">${l.title}</h2>
 <p style="white-space: pre-line; font-size:1.05rem;">${l.content}</p>
-${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
+${l.fileUrl ? <a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a> : ''}
 `;
 document.getElementById('viewerModal').style.display = 'flex';
 }
@@ -739,7 +775,7 @@ document.getElementById('viewerModal').style.display = 'flex';
 function renderGallery() {
 const container = document.getElementById('galleryContainer');
 if (!gallery.length) {
-container.innerHTML = `<div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>`;
+container.innerHTML = <div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>;
 return;
 }
 container.innerHTML = gallery.map((img, idx) => `
@@ -777,6 +813,7 @@ if (e.target.id === 'viewerModal') {
 document.getElementById('viewerModal').style.display = 'none';
 }
 }
+
 function loadAllData() {
 if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) {
 setStatus("⚠️ لم يتم وضع رابط Google Apps Script بعد (البيانات الحالية محلية مؤقتة).");
@@ -804,7 +841,7 @@ if (el) el.remove();
 
 const script = document.createElement("script");
 script.id = cbName;
-script.src = `${SCRIPT_URL}?action=all&callback=${cbName}`;
+script.src = ${SCRIPT_URL}?action=all&callback=${cbName};
 script.onerror = function() {
 delete window[cbName];
 setStatus("❌ تعذّر الاتصال بـ Google Sheets.");
