@@ -195,12 +195,6 @@ background: var(--red-main);
 background: #8c1d28;
 }
 
-.btn-outline {
-background: transparent;
-border: 1px solid var(--green-main);
-color: var(--green-main);
-}
-
 input, textarea, select {
 width: 100%;
 padding: 0.7rem;
@@ -501,7 +495,8 @@ let lessons = [];
 let gallery = [];
 
 function setStatus(msg) {
-document.getElementById('syncStatus').textContent = msg;
+const el = document.getElementById('syncStatus');
+if (el) el.textContent = msg;
 }
 
 async function postAction(payload) {
@@ -514,17 +509,11 @@ body: JSON.stringify(payload)
 });
 }
 
-function renderAll() {
-renderVideoSelector();
-renderLessons();
-renderQuestions();
-renderGallery();
-}
-
 function switchTab(tabId, btn) {
-document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-document.getElementById(tabId).classList.add('active');
+document.querySelectorAll('.section').forEach(function(s) { s.classList.remove('active'); });
+document.querySelectorAll('.tab-btn').forEach(function(b) { b.classList.remove('active'); });
+const target = document.getElementById(tabId);
+if (target) target.classList.add('active');
 if (btn) btn.classList.add('active');
 }
 
@@ -592,15 +581,21 @@ return vid.embedUrl || vid.embedurl || vid.url || vid.videoUrl || '';
 
 function renderVideoSelector() {
 const select = document.getElementById('videoSelector');
-if (!select) return;
+const display = document.getElementById('videoDisplay');
+if (!select || !display) return;
 
-if (!videos.length) {
+if (!videos || !videos.length) {
 select.innerHTML = '<option value="">لا توجد فيديوهات مضافة بعد</option>';
-document.getElementById('videoDisplay').innerHTML = '<p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>';
+display.innerHTML = '<p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>';
 return;
 }
 
-select.innerHTML = videos.map((v, idx) => '<option value="' + (v.id ?? idx) + '">' + (v.title || 'فيديو بدون عنوان') + '</option>').join('');
+select.innerHTML = videos.map(function(v, idx) {
+const vidId = v.id ?? idx;
+const vidTitle = v.title || v.name || 'فيديو بدون عنوان';
+return '<option value="' + vidId + '">' + vidTitle + '</option>';
+}).join('');
+
 renderCurrentVideo();
 }
 
@@ -610,7 +605,10 @@ const display = document.getElementById('videoDisplay');
 if (!display) return;
 
 const selectedId = select ? select.value : '';
-const vid = videos.find((v, idx) => String(v.id ?? idx) === String(selectedId)) || videos[0];
+const vid = (videos || []).find(function(v, idx) {
+return String(v.id ?? idx) === String(selectedId);
+}) || (videos && videos[0]);
+
 if (!vid) {
 display.innerHTML = '<p style="color:var(--muted);">لا يوجد فيديو محدد.</p>';
 return;
@@ -618,7 +616,7 @@ return;
 
 const rawEmbed = getVideoEmbedValue(vid);
 const safeEmbed = convertYoutubeUrl(rawEmbed);
-const titleText = vid.title ? String(vid.title) : 'فيديو';
+const titleText = vid.title || vid.name || 'فيديو';
 
 const videoHtml = safeEmbed
 ? '<div class="video-wrapper"><iframe src="' + safeEmbed + '" title="' + titleText + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
@@ -637,7 +635,7 @@ if (!converted) return alert("تعذّر التعرّف على رابط الفي
 
 const newVid = {
 id: Date.now(),
-title,
+title: title,
 embedUrl: converted
 };
 
@@ -649,7 +647,7 @@ if (document.getElementById('videoSelector')) {
 document.getElementById('videoSelector').value = String(newVid.id);
 renderCurrentVideo();
 }
-await postAction({ action: "addVideo", ...newVid });
+await postAction({ action: "addVideo", id: newVid.id, title: newVid.title, embedUrl: newVid.embedUrl });
 }
 
 async function submitQuestion() {
@@ -660,7 +658,7 @@ if (!text) return alert("يرجى كتابة السؤال أولاً.");
 
 const newQ = {
 id: Date.now(),
-name,
+name: name,
 question: text,
 answer: "",
 date: new Date().toISOString().split('T')[0]
@@ -669,12 +667,12 @@ date: new Date().toISOString().split('T')[0]
 questions.unshift(newQ);
 document.getElementById('questionText').value = "";
 renderQuestions();
-await postAction({ action: "addQuestion", ...newQ });
+await postAction({ action: "addQuestion", id: newQ.id, name: newQ.name, question: newQ.question, answer: newQ.answer, date: newQ.date });
 }
 
 async function saveAnswer(qId) {
 const input = document.getElementById('ans-input-' + qId);
-const q = questions.find(item => String(item.id) === String(qId));
+const q = questions.find(function(item) { return String(item.id) === String(qId); });
 if (q && input) {
 q.answer = input.value.trim();
 renderQuestions();
@@ -686,48 +684,26 @@ function renderQuestions() {
 const container = document.getElementById('qaList');
 if (!container) return;
 
-if (!questions.length) {
+if (!questions || !questions.length) {
 container.innerHTML = '<p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>';
 return;
 }
 
-container.innerHTML = questions.map(q => {
+container.innerHTML = questions.map(function(q) {
 const qText = q.question || q.text || '';
 const qName = q.name || 'زائر';
 const qDate = q.date || '';
 const hasAnswer = Boolean(q.answer && String(q.answer).trim());
 
-return `
-<div class="qa-item">
-<div class="qa-pair-grid">
-<div class="question-box">
-<div class="q-header">
-<span>👤 <strong>${qName}</strong></span>
-<span>${qDate}</span>
-</div>
-<p class="q-text">${qText}</p>
-</div>
+const answerHtml = hasAnswer
+? '<div class="answer-box"><span class="badge-answerer">إجابة أستاذ حسن سلمان</span><p style="margin:0.5rem 0 0; white-space:pre-line;">' + q.answer + '</p></div>'
+: '<div class="answer-pending-box">⏳ بانتظار إجابة أستاذ حسن سلمان...</div>';
 
-${hasAnswer ? `
-<div class="answer-box">
-<span class="badge-answerer">إجابة أستاذ حسن سلمان</span>
-<p style="margin:0.5rem 0 0; white-space:pre-line;">${q.answer}</p>
-</div>
-` : `
-<div class="answer-pending-box">
-⏳ بانتظار إجابة أستاذ حسن سلمان...
-</div>
-`}
-</div>
+const adminHtml = isAdmin
+? '<div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1;"><textarea id="ans-input-' + q.id + '" rows="2" placeholder="اكتب أو عدّل إجابة أستاذ حسن سلمان هنا...">' + (q.answer || "") + '</textarea><button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer(\'' + q.id + '\')">حفظ الإجابة</button></div>'
+: '';
 
-${isAdmin ? `
-<div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1;">
-<textarea id="ans-input-${q.id}" rows="2" placeholder="اكتب أو عدّل إجابة أستاذ حسن سلمان هنا...">${q.answer || ""}</textarea>
-<button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer('${q.id}')">حفظ الإجابة</button>
-</div>
-` : ''}
-</div>
-`;
+return '<div class="qa-item"><div class="qa-pair-grid"><div class="question-box"><div class="q-header"><span>👤 <strong>' + qName + '</strong></span><span>' + qDate + '</span></div><p class="q-text">' + qText + '</p></div>' + answerHtml + '</div>' + adminHtml + '</div>';
 }).join('');
 }
 
@@ -740,16 +716,141 @@ container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا ت�
 return;
 }
 
-container.innerHTML = lessons.map((l, idx) => {
+container.innerHTML = lessons.map(function(l, idx) {
 const lessonId = l.id ?? idx;
 const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
 const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
 const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
 const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
 
-return `
-<div class="card lesson-card">
-<span class="tag">${type}</span>
-<h3>${title}</h3>
-<p style="color:var(--muted); white-space:pre-line;">${String(content)}</p>
-<div style="display:flex; gap:0.5
+const fileBtn = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn">تحميل الملف</a>' : '';
+
+return '<div class="card lesson-card"><span class="tag">' + type + '</span><h3>' + title + '</h3><p style="color:var(--muted); white-space:pre-line;">' + String(content) + '</p><div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;"><button class="btn" onclick="openLessonModal(\'' + lessonId + '\')">فتح الدرس</button>' + fileBtn + '</div></div>';
+}).join('');
+}
+
+async function addLesson() {
+const title = document.getElementById('lessonTitle').value.trim();
+const type = document.getElementById('lessonType').value;
+const content = document.getElementById('lessonBody').value.trim();
+const fileUrl = document.getElementById('lessonFileUrl').value.trim();
+
+if (!title || !content) return alert("يرجى إدخال عنوان الدرس ومحتواه.");
+
+const newLesson = { id: Date.now(), title: title, type: type, content: content, fileUrl: fileUrl };
+lessons.unshift(newLesson);
+document.getElementById('lessonTitle').value = "";
+document.getElementById('lessonBody').value = "";
+document.getElementById('lessonFileUrl').value = "";
+renderLessons();
+await postAction({ action: "addLesson", id: newLesson.id, title: newLesson.title, type: newLesson.type, content: newLesson.content, fileUrl: newLesson.fileUrl });
+}
+
+function openLessonModal(id) {
+const l = (lessons || []).find(function(item, idx) {
+return String(item.id ?? idx) === String(id);
+});
+if (!l) return;
+
+const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
+const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
+const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
+const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
+
+const fileLink = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>' : '';
+
+document.getElementById('modalBody').innerHTML = '<span class="tag">' + type + '</span><h2 style="color: var(--green-dark);">' + title + '</h2><p style="white-space: pre-line; font-size:1.05rem;">' + content + '</p>' + fileLink;
+document.getElementById('viewerModal').style.display = 'flex';
+}
+
+function renderGallery() {
+const container = document.getElementById('galleryContainer');
+if (!container) return;
+
+if (!gallery || !gallery.length) {
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>';
+return;
+}
+
+container.innerHTML = gallery.map(function(img, idx) {
+const imgUrl = img.url || img.imageUrl || img.src || '';
+const caption = img.caption || img.title || 'صورة';
+return '<div class="gallery-item" onclick="openImageModal(' + idx + ')"><img src="' + imgUrl + '" alt="' + caption + '" onerror="this.closest(\'.gallery-item\').style.display=\'none\'" /><div class="gallery-caption">' + caption + '</div></div>';
+}).join('');
+}
+
+async function addImage() {
+const caption = document.getElementById('imgCaption').value.trim();
+const url = document.getElementById('imgUrl').value.trim();
+if (!url) return alert("يرجى إدخال اسم ملف الصورة أو رابطها.");
+
+const newImg = { caption: caption || "صورة", url: url };
+gallery.unshift(newImg);
+document.getElementById('imgCaption').value = "";
+document.getElementById('imgUrl').value = "";
+renderGallery();
+await postAction({ action: "addImage", caption: newImg.caption, url: newImg.url });
+}
+
+function openImageModal(idx) {
+const img = gallery[idx];
+if (!img) return;
+const imgUrl = img.url || img.imageUrl || img.src || '';
+const caption = img.caption || img.title || 'صورة';
+document.getElementById('modalBody').innerHTML = '<img src="' + imgUrl + '" alt="' + caption + '" /><p style="text-align:center; font-weight:600; margin-top:0.8rem;">' + caption + '</p>';
+document.getElementById('viewerModal').style.display = 'flex';
+}
+
+function closeModal(e) {
+if (e.target && e.target.id === 'viewerModal') {
+document.getElementById('viewerModal').style.display = 'none';
+}
+}
+
+function renderAll() {
+renderVideoSelector();
+renderLessons();
+renderQuestions();
+renderGallery();
+}
+
+function loadAllData() {
+if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) {
+setStatus("⚠️ لم يتم وضع رابط Google Apps Script بعد (البيانات الحالية محلية مؤقتة).");
+renderAll();
+return;
+}
+
+setStatus("⏳ جارٍ مزامنة البيانات من Google Sheets...");
+const cbName = "sadrCallback_" + Date.now();
+
+window[cbName] = function(data) {
+try {
+videos = (data && data.videos) || [];
+questions = ((data && data.questions) || []).slice().reverse();
+lessons = ((data && data.lessons) || []).slice().reverse();
+gallery = ((data && data.gallery) || []).slice().reverse();
+setStatus("✅ تم تحميل البيانات بنجاح من Google Sheets.");
+renderAll();
+} finally {
+try { delete window[cbName]; } catch (e) {}
+const el = document.getElementById(cbName);
+if (el && el.remove) el.remove();
+}
+};
+
+const script = document.createElement("script");
+script.id = cbName;
+script.src = SCRIPT_URL + "?action=all&callback=" + cbName;
+script.onerror = function() {
+try { delete window[cbName]; } catch (e) {}
+setStatus("❌ تعذّر الاتصال بـ Google Sheets.");
+renderAll();
+};
+document.body.appendChild(script);
+}
+
+loadAllData();
+</script>
+</body>
+</html>
