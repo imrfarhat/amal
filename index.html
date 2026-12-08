@@ -611,12 +611,12 @@ if (!vid) return;
 const rawEmbed = getVideoEmbedValue(vid);
 const safeEmbed = convertYoutubeUrl(rawEmbed);
 
-document.getElementById('videoDisplay').innerHTML = `
-<h2 style="margin-top:0.5rem; color: var(--green-dark);">${vid.title || 'فيديو'}</h2>
-${safeEmbed
-? <div class="video-wrapper"><iframe src="${safeEmbed}" title="${vid.title || 'فيديو'}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>
-: <p style="color:var(--muted);">رابط الفيديو غير متوفر أو غير صالح.</p>}
-`;
+const videoHtml = safeEmbed
+? '<div class="video-wrapper"><iframe src="' + safeEmbed + '" title="' + (vid.title || 'فيديو') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+: '<p style="color:var(--muted);">رابط الفيديو غير متوفر أو غير صالح.</p>';
+
+document.getElementById('videoDisplay').innerHTML =
+'<h2 style="margin-top:0.5rem; color: var(--green-dark);">' + (vid.title || 'فيديو') + '</h2>' + videoHtml;
 }
 
 async function addVideo() {
