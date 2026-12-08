@@ -554,14 +554,13 @@ function convertYoutubeUrl(url) {
 if (!url) return '';
 let raw = String(url).trim();
 
-// إذا كان النص عبارة عن كود iframe كامل منسوخ من يوتيوب، نستخرج src منه
 const iframeSrcMatch = raw.match(/src=["']([^"']+)["']/i);
 if (iframeSrcMatch && iframeSrcMatch[1]) {
 raw = iframeSrcMatch[1].trim();
 }
 
 if (raw.includes('/embed/')) {
-return raw.split('?')[0] ? raw : '';
+return raw.split('?')[0];
 }
 
 const shortMatch = raw.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
@@ -578,6 +577,7 @@ const watchMatch = raw.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
 if (watchMatch && watchMatch[1]) {
 return 'https://www.youtube.com/embed/' + watchMatch[1];
 }
+
 if (/^https?:\/\//i.test(raw)) {
 return raw;
 }
@@ -592,48 +592,39 @@ return vid.embedUrl || vid.embedurl || vid.url || vid.videoUrl || '';
 
 function renderVideoSelector() {
 const select = document.getElementById('videoSelector');
+if (!select) return;
+
 if (!videos.length) {
-select.innerHTML = <option value="">لا توجد فيديوهات مضافة بعد</option>;
-document.getElementById('videoDisplay').innerHTML = <p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>;
+select.innerHTML = '<option value="">لا توجد فيديوهات مضافة بعد</option>';
+document.getElementById('videoDisplay').innerHTML = '<p style="color:var(--muted);">أضف فيديو من وضع الإدارة ليظهر هنا.</p>';
 return;
 }
-select.innerHTML = videos.map((v, idx) => <option value="${v.id ?? idx}">${v.title || 'فيديو بدون عنوان'}</option>).join('');
+
+select.innerHTML = videos.map((v, idx) => '<option value="' + (v.id ?? idx) + '">' + (v.title || 'فيديو بدون عنوان') + '</option>').join('');
 renderCurrentVideo();
 }
 
-function convertYoutubeUrl(url) {
-if (!url) return '';
-let raw = String(url).trim();
+function renderCurrentVideo() {
+const select = document.getElementById('videoSelector');
+const display = document.getElementById('videoDisplay');
+if (!display) return;
 
-const iframeSrcMatch = raw.match(/src=["']([^"']+)["']/i);
-if (iframeSrcMatch && iframeSrcMatch[1]) {
-raw = iframeSrcMatch[1].trim();
+const selectedId = select ? select.value : '';
+const vid = videos.find((v, idx) => String(v.id ?? idx) === String(selectedId)) || videos[0];
+if (!vid) {
+display.innerHTML = '<p style="color:var(--muted);">لا يوجد فيديو محدد.</p>';
+return;
 }
 
-if (raw.includes('/embed/')) {
-return raw;
-}
+const rawEmbed = getVideoEmbedValue(vid);
+const safeEmbed = convertYoutubeUrl(rawEmbed);
+const titleText = vid.title ? String(vid.title) : 'فيديو';
 
-const shortMatch = raw.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
-if (shortMatch && shortMatch[1]) {
-return 'https://www.youtube.com/embed/' + shortMatch[1];
-}
+const videoHtml = safeEmbed
+? '<div class="video-wrapper"><iframe src="' + safeEmbed + '" title="' + titleText + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
+: '<p style="color:var(--muted);">رابط الفيديو غير متوفر أو غير صالح.</p>';
 
-const shortsMatch = raw.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
-if (shortsMatch && shortsMatch[1]) {
-return 'https://www.youtube.com/embed/' + shortsMatch[1];
-}
-
-const watchMatch = raw.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
-if (watchMatch && watchMatch[1]) {
-return 'https://www.youtube.com/embed/' + watchMatch[1];
-}
-
-if (/^https?:\/\//i.test(raw)) {
-return raw;
-}
-
-return '';
+display.innerHTML = '<h2 style="margin-top:0.5rem; color: var(--green-dark);">' + titleText + '</h2>' + videoHtml;
 }
 
 async function addVideo() {
@@ -682,7 +673,7 @@ await postAction({ action: "addQuestion", ...newQ });
 }
 
 async function saveAnswer(qId) {
-const input = document.getElementById(ans-input-${qId});
+const input = document.getElementById('ans-input-' + qId);
 const q = questions.find(item => String(item.id) === String(qId));
 if (q && input) {
 q.answer = input.value.trim();
@@ -696,7 +687,7 @@ const container = document.getElementById('qaList');
 if (!container) return;
 
 if (!questions.length) {
-container.innerHTML = <p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>;
+container.innerHTML = '<p style="color:var(--muted);">لا توجد أسئلة بعد. يمكنك طرح أول سؤال.</p>';
 return;
 }
 
@@ -742,8 +733,10 @@ ${isAdmin ? `
 
 function renderLessons() {
 const container = document.getElementById('lessonsContainer');
+if (!container) return;
+
 if (!lessons.length) {
-container.innerHTML = <div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>;
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>';
 return;
 }
 
@@ -754,7 +747,7 @@ container.innerHTML = lessons.map(l => `
 <p style="color:var(--muted);">${String(l.content || "")}</p>
 <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;">
 <button class="btn" onclick="openLessonModal('${l.id}')">فتح الدرس</button>
-${l.fileUrl ? <a href="${l.fileUrl}" target="_blank" class="btn">تحميل الملف</a> : ''}
+${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn">تحميل الملف</a>` : ''}
 </div>
 </div>
 `).join('');
@@ -784,15 +777,17 @@ document.getElementById('modalBody').innerHTML = `
 <span class="tag">${l.type}</span>
 <h2 style="color: var(--green-dark);">${l.title}</h2>
 <p style="white-space: pre-line; font-size:1.05rem;">${l.content}</p>
-${l.fileUrl ? <a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a> : ''}
+${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
 `;
 document.getElementById('viewerModal').style.display = 'flex';
 }
 
 function renderGallery() {
 const container = document.getElementById('galleryContainer');
+if (!container) return;
+
 if (!gallery.length) {
-container.innerHTML = <div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>;
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>';
 return;
 }
 container.innerHTML = gallery.map((img, idx) => `
@@ -818,6 +813,7 @@ await postAction({ action: "addImage", ...newImg });
 
 function openImageModal(idx) {
 const img = gallery[idx];
+if (!img) return;
 document.getElementById('modalBody').innerHTML = `
 <img src="${img.url}" alt="${img.caption}" />
 <p style="text-align:center; font-weight:600; margin-top:0.8rem;">${img.caption}</p>
@@ -858,7 +854,7 @@ if (el) el.remove();
 
 const script = document.createElement("script");
 script.id = cbName;
-script.src = ${SCRIPT_URL}?action=all&callback=${cbName};
+script.src = SCRIPT_URL + "?action=all&callback=" + cbName;
 script.onerror = function() {
 delete window[cbName];
 setStatus("❌ تعذّر الاتصال بـ Google Sheets.");
