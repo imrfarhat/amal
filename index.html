@@ -731,57 +731,42 @@ ${isAdmin ? `
 }).join('');
 }
 
-function renderLessons() {
-const container = document.getElementById('lessonsContainer');
-if (!container) return;
-
-if (!lessons.length) {
-container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>';
-return;
-}
-
-container.innerHTML = lessons.map(l => `
-<div class="card lesson-card">
-<span class="tag">${l.type}</span>
-<h3>${l.title}</h3>
-<p style="color:var(--muted);">${String(l.content || "")}</p>
-<div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;">
-<button class="btn" onclick="openLessonModal('${l.id}')">فتح الدرس</button>
-${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn">تحميل الملف</a>` : ''}
-</div>
-</div>
-`).join('');
-}
-
-async function addLesson() {
-const title = document.getElementById('lessonTitle').value.trim();
-const type = document.getElementById('lessonType').value;
-const content = document.getElementById('lessonBody').value.trim();
-const fileUrl = document.getElementById('lessonFileUrl').value.trim();
-
-if (!title || !content) return alert("يرجى إدخال عنوان الدرس ومحتواه.");
-
-const newLesson = { id: Date.now(), title, type, content, fileUrl };
-lessons.unshift(newLesson);
-document.getElementById('lessonTitle').value = "";
-document.getElementById('lessonBody').value = "";
-document.getElementById('lessonFileUrl').value = "";
-renderLessons();
-await postAction({ action: "addLesson", ...newLesson });
-}
-
 function openLessonModal(id) {
-const l = lessons.find(item => String(item.id) === String(id));
-if (!l) return;
-document.getElementById('modalBody').innerHTML = `
-<span class="tag">${l.type}</span>
-<h2 style="color: var(--green-dark);">${l.title}</h2>
-<p style="white-space: pre-line; font-size:1.05rem;">${l.content}</p>
-${l.fileUrl ? `<a href="${l.fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
-`;
-document.getElementById('viewerModal').style.display = 'flex';
-}
+  const l = lessons.find(item => String(item.id) === String(id));
+  if (!l) return;
 
+  const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
+  const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
+  const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
+  const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
+
+  document.getElementById('modalBody').innerHTML = `
+    <span class="tag">${type}</span>
+    <h2 style="color: var(--green-dark);">${title}</h2>
+    <p style="white-space: pre-line; font-size:1.05rem;">${content}</p>
+    ${fileUrl ? `<a href="${fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
+  `;
+  document.getElementById('viewerModal').style.display = 'flex';
+}
+  
+function openLessonModal(id) {
+  const l = lessons.find(item => String(item.id) === String(id));
+  if (!l) return;
+
+  const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
+  const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
+  const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
+  const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
+
+  document.getElementById('modalBody').innerHTML = `
+    <span class="tag">${type}</span>
+    <h2 style="color: var(--green-dark);">${title}</h2>
+    <p style="white-space: pre-line; font-size:1.05rem;">${content}</p>
+    ${fileUrl ? `<a href="${fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
+  `;
+  document.getElementById('viewerModal').style.display = 'flex';
+}
+  
 function renderGallery() {
 const container = document.getElementById('galleryContainer');
 if (!container) return;
