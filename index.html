@@ -731,105 +731,25 @@ ${isAdmin ? `
 }).join('');
 }
 
-function openLessonModal(id) {
-  const l = lessons.find(item => String(item.id) === String(id));
-  if (!l) return;
-
-  const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
-  const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
-  const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
-  const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
-
-  document.getElementById('modalBody').innerHTML = `
-    <span class="tag">${type}</span>
-    <h2 style="color: var(--green-dark);">${title}</h2>
-    <p style="white-space: pre-line; font-size:1.05rem;">${content}</p>
-    ${fileUrl ? `<a href="${fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
-  `;
-  document.getElementById('viewerModal').style.display = 'flex';
-}
-  
-function renderGallery() {
-const container = document.getElementById('galleryContainer');
+function renderLessons() {
+const container = document.getElementById('lessonsContainer');
 if (!container) return;
 
-if (!gallery.length) {
-container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد صور في المعرض بعد.</p></div>';
-return;
-}
-container.innerHTML = gallery.map((img, idx) => `
-<div class="gallery-item" onclick="openImageModal(${idx})">
-<img src="${img.url}" alt="${img.caption}" onerror="this.closest('.gallery-item').style.display='none'" />
-<div class="gallery-caption">${img.caption}</div>
-</div>
-`).join('');
-}
-
-async function addImage() {
-const caption = document.getElementById('imgCaption').value.trim();
-const url = document.getElementById('imgUrl').value.trim();
-if (!url) return alert("يرجى إدخال اسم ملف الصورة أو رابطها.");
-
-const newImg = { caption: caption || "صورة", url };
-gallery.unshift(newImg);
-document.getElementById('imgCaption').value = "";
-document.getElementById('imgUrl').value = "";
-renderGallery();
-await postAction({ action: "addImage", ...newImg });
-}
-
-function openImageModal(idx) {
-const img = gallery[idx];
-if (!img) return;
-document.getElementById('modalBody').innerHTML = `
-<img src="${img.url}" alt="${img.caption}" />
-<p style="text-align:center; font-weight:600; margin-top:0.8rem;">${img.caption}</p>
-`;
-document.getElementById('viewerModal').style.display = 'flex';
-}
-
-function closeModal(e) {
-if (e.target.id === 'viewerModal') {
-document.getElementById('viewerModal').style.display = 'none';
-}
-}
-
-function loadAllData() {
-if (!SCRIPT_URL || SCRIPT_URL.includes("ضع_رابط_الـ_Web_App_هنا")) {
-setStatus("⚠️ لم يتم وضع رابط Google Apps Script بعد (البيانات الحالية محلية مؤقتة).");
-if (typeof renderAll === "function") renderAll();
+if (!lessons || !lessons.length) {
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد دروس بعد.</p></div>';
 return;
 }
 
-setStatus("⏳ جارٍ مزامنة البيانات من Google Sheets...");
-const cbName = "sadrCallback_" + Date.now();
+container.innerHTML = lessons.map((l, idx) => {
+const lessonId = l.id ?? idx;
+const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
+const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
+const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
+const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
 
-window[cbName] = function(data) {
-try {
-videos = data.videos || [];
-questions = (data.questions || []).slice().reverse();
-lessons = (data.lessons || []).slice().reverse();
-gallery = (data.gallery || []).slice().reverse();
-setStatus("✅ تم تحميل البيانات بنجاح من Google Sheets.");
-if (typeof renderAll === "function") renderAll();
-} finally {
-delete window[cbName];
-const el = document.getElementById(cbName);
-if (el) el.remove();
-}
-};
-
-const script = document.createElement("script");
-script.id = cbName;
-script.src = SCRIPT_URL + "?action=all&callback=" + cbName;
-script.onerror = function() {
-delete window[cbName];
-setStatus("❌ تعذّر الاتصال بـ Google Sheets.");
-};
-document.body.appendChild(script);
-}
-
-loadAllData();
-</script>
-</body>
-</html>
+return `
+<div class="card lesson-card">
+<span class="tag">${type}</span>
+<h3>${title}</h3>
+<p style="color:var(--muted); white-space:pre-line;">${String(content)}</p>
+<div style="display:flex; gap:0.5
