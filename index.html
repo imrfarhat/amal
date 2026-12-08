@@ -602,21 +602,39 @@ select.innerHTML = videos.map((v, idx) => <option value="${v.id ?? idx}">${v.tit
 renderCurrentVideo();
 }
 
-function renderCurrentVideo() {
-const select = document.getElementById('videoSelector');
-const selectedId = select ? select.value : '';
-const vid = videos.find((v, idx) => String(v.id ?? idx) === String(selectedId)) || videos[0];
-if (!vid) return;
+function convertYoutubeUrl(url) {
+if (!url) return '';
+let raw = String(url).trim();
 
-const rawEmbed = getVideoEmbedValue(vid);
-const safeEmbed = convertYoutubeUrl(rawEmbed);
+const iframeSrcMatch = raw.match(/src=["']([^"']+)["']/i);
+if (iframeSrcMatch && iframeSrcMatch[1]) {
+raw = iframeSrcMatch[1].trim();
+}
 
-const videoHtml = safeEmbed
-? '<div class="video-wrapper"><iframe src="' + safeEmbed + '" title="' + (vid.title || 'فيديو') + '" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>'
-: '<p style="color:var(--muted);">رابط الفيديو غير متوفر أو غير صالح.</p>';
+if (raw.includes('/embed/')) {
+return raw;
+}
 
-document.getElementById('videoDisplay').innerHTML =
-'<h2 style="margin-top:0.5rem; color: var(--green-dark);">' + (vid.title || 'فيديو') + '</h2>' + videoHtml;
+const shortMatch = raw.match(/youtu\.be\/([a-zA-Z0-9_-]{6,})/);
+if (shortMatch && shortMatch[1]) {
+return 'https://www.youtube.com/embed/' + shortMatch[1];
+}
+
+const shortsMatch = raw.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]{6,})/);
+if (shortsMatch && shortsMatch[1]) {
+return 'https://www.youtube.com/embed/' + shortsMatch[1];
+}
+
+const watchMatch = raw.match(/[?&]v=([a-zA-Z0-9_-]{6,})/);
+if (watchMatch && watchMatch[1]) {
+return 'https://www.youtube.com/embed/' + watchMatch[1];
+}
+
+if (/^https?:\/\//i.test(raw)) {
+return raw;
+}
+
+return '';
 }
 
 async function addVideo() {
