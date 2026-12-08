@@ -465,7 +465,7 @@ margin-bottom: 1rem;
 <div class="nav-tabs">
 <button class="tab-btn active" onclick="switchTab('videos', this)">🎥 الفيديوهات</button>
 <button class="tab-btn" onclick="switchTab('lessons', this)">📚 الدروس المكتوبة والخطية</button>
-<button class="tab-btn" onclick="switchTab('notes', this)">✨ يوميات وحكم ومختارات</button>
+<button class="tab-btn" onclick="switchTab('notes', this)">✨ مختارات</button>
 <button class="tab-btn" onclick="switchTab('qa', this)">💬 أسئلة وأجوبة</button>
 <button class="tab-btn" onclick="switchTab('gallery', this)">🖼️ معرض الصور</button>
 </div>
@@ -894,7 +894,7 @@ const container = document.getElementById('notesContainer');
 if (!container) return;
 
 if (!notes || !notes.length) {
-container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد يوميات أو حكم أو مختارات منشورة بعد.</p></div>';
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد مختارات منشورة بعد.</p></div>';
 return;
 }
 
