@@ -749,24 +749,6 @@ function openLessonModal(id) {
   document.getElementById('viewerModal').style.display = 'flex';
 }
   
-function openLessonModal(id) {
-  const l = lessons.find(item => String(item.id) === String(id));
-  if (!l) return;
-
-  const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
-  const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
-  const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
-  const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
-
-  document.getElementById('modalBody').innerHTML = `
-    <span class="tag">${type}</span>
-    <h2 style="color: var(--green-dark);">${title}</h2>
-    <p style="white-space: pre-line; font-size:1.05rem;">${content}</p>
-    ${fileUrl ? `<a href="${fileUrl}" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>` : ''}
-  `;
-  document.getElementById('viewerModal').style.display = 'flex';
-}
-  
 function renderGallery() {
 const container = document.getElementById('galleryContainer');
 if (!container) return;
