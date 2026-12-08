@@ -181,6 +181,8 @@ cursor: pointer;
 font-size: 0.95rem;
 font-weight: 600;
 transition: 0.2s;
+text-decoration: none;
+display: inline-block;
 }
 
 .btn:hover {
@@ -193,6 +195,17 @@ background: var(--red-main);
 
 .btn-red:hover {
 background: #8c1d28;
+}
+
+.btn-outline {
+background: transparent;
+border: 1px solid var(--green-main);
+color: var(--green-main);
+}
+
+.btn-outline:hover {
+background: var(--green-soft);
+color: var(--green-dark);
 }
 
 input, textarea, select {
@@ -304,11 +317,48 @@ display: inline-block;
 display: grid;
 grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
 gap: 1.2rem;
+align-items: stretch;
+}
+
+.lessons-grid .card {
+margin-bottom: 0;
+}
+
+.lesson-card {
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+height: 100%;
 }
 
 .lesson-card h3 {
 margin-top: 0;
+margin-bottom: 0.5rem;
 color: var(--green-dark);
+}
+
+.lesson-excerpt {
+color: var(--muted);
+margin: 0.3rem 0 1rem;
+display: -webkit-box;
+-webkit-line-clamp: 3;
+-webkit-box-orient: vertical;
+overflow: hidden;
+min-height: 4.6rem;
+}
+
+.lesson-actions {
+display: flex;
+gap: 0.5rem;
+flex-wrap: wrap;
+margin-top: auto;
+align-items: center;
+}
+
+.lesson-q-box {
+margin-top: 0.9rem;
+padding-top: 0.85rem;
+border-top: 1px dashed var(--border);
 }
 
 .tag {
@@ -415,6 +465,7 @@ margin-bottom: 1rem;
 <div class="nav-tabs">
 <button class="tab-btn active" onclick="switchTab('videos', this)">🎥 الفيديوهات</button>
 <button class="tab-btn" onclick="switchTab('lessons', this)">📚 الدروس المكتوبة والخطية</button>
+<button class="tab-btn" onclick="switchTab('notes', this)">✨ يوميات وحكم ومختارات</button>
 <button class="tab-btn" onclick="switchTab('qa', this)">💬 أسئلة وأجوبة</button>
 <button class="tab-btn" onclick="switchTab('gallery', this)">🖼️ معرض الصور</button>
 </div>
@@ -452,6 +503,22 @@ margin-bottom: 1rem;
 </div>
 
 <div class="lessons-grid" id="lessonsContainer"></div>
+</section>
+
+<section id="notes" class="section">
+<div class="card admin-only">
+<h3>➕ إضافة يومية أو حكمة أو مختارات (خاص بالإدارة)</h3>
+<input type="text" id="noteTitle" placeholder="عنوان أو موضوع (اختياري)" />
+<select id="noteKind">
+<option value="حكمة / مختارات">حكمة / مختارات</option>
+<option value="يومية">يومية</option>
+<option value="منقول">منقول</option>
+</select>
+<textarea id="noteText" rows="4" placeholder="اكتب النص أو الحكمة أو المنقول هنا..."></textarea>
+<button class="btn btn-red" onclick="addNote()">نشر</button>
+</div>
+
+<div class="lessons-grid" id="notesContainer"></div>
 </section>
 
 <section id="qa" class="section">
@@ -493,6 +560,7 @@ let videos = [];
 let questions = [];
 let lessons = [];
 let gallery = [];
+let notes = [];
 
 function setStatus(msg) {
 const el = document.getElementById('syncStatus');
@@ -707,6 +775,41 @@ return '<div class="qa-item"><div class="qa-pair-grid"><div class="question-box"
 }).join('');
 }
 
+function toggleLessonQuestion(boxId) {
+const box = document.getElementById(boxId);
+if (!box) return;
+box.style.display = (box.style.display === 'none' || !box.style.display) ? 'block' : 'none';
+}
+
+async function submitLessonQuestion(lessonIdx, nameInputId, textInputId, boxId) {
+const lesson = lessons[lessonIdx];
+const lessonTitle = lesson ? (lesson.title || lesson.lessonTitle || lesson.name || lesson.عنوان || 'درس') : 'درس';
+const nameEl = document.getElementById(nameInputId);
+const textEl = document.getElementById(textInputId);
+const name = (nameEl && nameEl.value.trim()) || "زائر";
+const rawText = textEl ? textEl.value.trim() : "";
+
+if (!rawText) return alert("يرجى كتابة السؤال أولاً.");
+
+const formattedQuestion = "[حول درس: " + lessonTitle + "]\n" + rawText;
+const newQ = {
+id: Date.now(),
+name: name,
+question: formattedQuestion,
+answer: "",
+date: new Date().toISOString().split('T')[0]
+};
+
+questions.unshift(newQ);
+if (textEl) textEl.value = "";
+const box = document.getElementById(boxId);
+if (box) box.style.display = 'none';
+
+renderQuestions();
+alert("✅ تم إرسال سؤالك بنجاح! سيظهر في قسم (أسئلة وأجوبة) ليجيب عنه أستاذ حسن سلمان.");
+await postAction({ action: "addQuestion", id: newQ.id, name: newQ.name, question: newQ.question, answer: newQ.answer, date: newQ.date });
+}
+
 function renderLessons() {
 const container = document.getElementById('lessonsContainer');
 if (!container) return;
@@ -720,12 +823,35 @@ container.innerHTML = lessons.map(function(l, idx) {
 const lessonId = l.id ?? idx;
 const title = l.title || l.lessonTitle || l.name || l.عنوان || 'درس بدون عنوان';
 const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
-const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
+const content = String(l.content || l.body || l.lessonBody || l.description || l.المحتوى || '');
 const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
 
-const fileBtn = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn">تحميل الملف</a>' : '';
+const excerpt = content.length > 110 ? content.slice(0, 110).trim() + '...' : content;
+const qBoxId = 'lq-box-' + idx;
+const qNameId = 'lq-name-' + idx;
+const qTextId = 'lq-text-' + idx;
 
-return '<div class="card lesson-card"><span class="tag">' + type + '</span><h3>' + title + '</h3><p style="color:var(--muted); white-space:pre-line;">' + String(content) + '</p><div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-top:0.6rem;"><button class="btn" onclick="openLessonModal(\'' + lessonId + '\')">فتح الدرس</button>' + fileBtn + '</div></div>';
+const fileBtn = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn btn-outline">تحميل الملف</a>' : '';
+
+return '<div class="card lesson-card">' +
+'<div>' +
+'<span class="tag">' + type + '</span>' +
+'<h3>' + title + '</h3>' +
+'<p class="lesson-excerpt">' + excerpt + '</p>' +
+'</div>' +
+'<div>' +
+'<div class="lesson-actions">' +
+'<button class="btn" onclick="openLessonModal(\'' + lessonId + '\')">قراءة الدرس</button>' +
+fileBtn +
+'<button class="btn btn-outline" onclick="toggleLessonQuestion(\'' + qBoxId + '\')">💬 اسأل سؤالاً</button>' +
+'</div>' +
+'<div id="' + qBoxId + '" class="lesson-q-box" style="display:none;">' +
+'<input type="text" id="' + qNameId + '" placeholder="الاسم الكريم (اختياري)" />' +
+'<textarea id="' + qTextId + '" rows="2" placeholder="اكتب سؤالك حول هذا الدرس..."></textarea>' +
+'<button class="btn" style="padding:0.45rem 1rem; font-size:0.88rem;" onclick="submitLessonQuestion(' + idx + ', \'' + qNameId + '\', \'' + qTextId + '\', \'' + qBoxId + '\')">إرسال السؤال</button>' +
+'</div>' +
+'</div>' +
+'</div>';
 }).join('');
 }
 
@@ -757,10 +883,52 @@ const type = l.type || l.lessonType || l.category || l.النوع || 'درس';
 const content = l.content || l.body || l.lessonBody || l.description || l.المحتوى || '';
 const fileUrl = l.fileUrl || l.fileurl || l.url || l.link || l.الرابط || '';
 
-const fileLink = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn" style="display:inline-block; text-decoration:none; margin-top:1rem;">⬇️ فتح / تحميل الملف</a>' : '';
+const fileLink = fileUrl ? '<a href="' + fileUrl + '" target="_blank" class="btn" style="margin-top:1rem;">⬇️ فتح / تحميل الملف</a>' : '';
 
 document.getElementById('modalBody').innerHTML = '<span class="tag">' + type + '</span><h2 style="color: var(--green-dark);">' + title + '</h2><p style="white-space: pre-line; font-size:1.05rem;">' + content + '</p>' + fileLink;
 document.getElementById('viewerModal').style.display = 'flex';
+}
+
+function renderNotes() {
+const container = document.getElementById('notesContainer');
+if (!container) return;
+
+if (!notes || !notes.length) {
+container.innerHTML = '<div class="card"><p style="color:var(--muted);">لا توجد يوميات أو حكم أو مختارات منشورة بعد.</p></div>';
+return;
+}
+
+container.innerHTML = notes.map(function(n) {
+const kind = n.kind || n.type || 'مختارات';
+const title = n.title || '';
+const text = String(n.text || n.content || '');
+return '<div class="card lesson-card">' +
+'<div>' +
+'<span class="tag">' + kind + '</span>' +
+(title ? '<h3>' + title + '</h3>' : '') +
+'<p style="color:var(--text); white-space:pre-line; margin:0.4rem 0 0;">' + text + '</p>' +
+'</div>' +
+'</div>';
+}).join('');
+}
+
+async function addNote() {
+const titleEl = document.getElementById('noteTitle');
+const kindEl = document.getElementById('noteKind');
+const textEl = document.getElementById('noteText');
+
+const title = titleEl ? titleEl.value.trim() : '';
+const kind = kindEl ? kindEl.value : 'حكمة / مختارات';
+const text = textEl ? textEl.value.trim() : '';
+
+if (!text) return alert("يرجى كتابة النص أولاً.");
+
+const newNote = { id: Date.now(), title: title, kind: kind, text: text, date: new Date().toISOString().split('T')[0] };
+notes.unshift(newNote);
+if (titleEl) titleEl.value = "";
+if (textEl) textEl.value = "";
+renderNotes();
+await postAction({ action: "addNote", id: newNote.id, title: newNote.title, kind: newNote.kind, text: newNote.text, date: newNote.date });
 }
 
 function renderGallery() {
@@ -810,6 +978,7 @@ document.getElementById('viewerModal').style.display = 'none';
 function renderAll() {
 renderVideoSelector();
 renderLessons();
+renderNotes();
 renderQuestions();
 renderGallery();
 }
@@ -830,6 +999,7 @@ videos = (data && data.videos) || [];
 questions = ((data && data.questions) || []).slice().reverse();
 lessons = ((data && data.lessons) || []).slice().reverse();
 gallery = ((data && data.gallery) || []).slice().reverse();
+notes = ((data && data.notes) || []).slice().reverse();
 setStatus("✅ تم تحميل البيانات بنجاح من Google Sheets.");
 renderAll();
 } finally {
