@@ -453,11 +453,11 @@ margin-bottom: 1rem;
 <img src="sadr.jpg" alt="الإمام السيد موسى الصدر" class="avatar-sadr" onerror="this.style.display='none'" />
 <div>
 <h1>منصة الإمام السيد موسى الصدر</h1>
-<p>دروس مرئية، نصوص وملفات خطية، صور، ومساحة أسئلة يجيب عنها أستاذ حسن سلمان</p>
+<p>دروس مرئية، نصوص وملفات خطية، صور، ومساحة أسئلة يجيب عنها الاخ حسن سلمان</p>
 </div>
 <img src="amal.png" alt="شعار حركة أمل" class="logo-amal" onerror="this.style.display='none'" />
 </div>
-<button id="adminToggleBtn" class="admin-btn" onclick="toggleAdmin()">🔒 دخول الإدارة / أستاذ حسن سلمان</button>
+<button id="adminToggleBtn" class="admin-btn" onclick="toggleAdmin()">🔒 دخول الإدارة / الاخ حسن سلمان</button>
 </div>
 </header>
 
@@ -524,7 +524,7 @@ margin-bottom: 1rem;
 <section id="qa" class="section">
 <div class="card">
 <h3>💬 أسئلة وأجوبة</h3>
-<p style="color: var(--muted); font-size: 0.92rem;">مساحة مخصصة لطرح الأسئلة وإجابة <strong>أستاذ حسن سلمان</strong> عليها، مع بقاء كل سؤال وجوابه ظاهرين معاً للجميع.</p>
+<p style="color: var(--muted); font-size: 0.92rem;">مساحة مخصصة لطرح الأسئلة وإجابة <strong>الاخ حسن سلمان</strong> عليها، مع بقاء كل سؤال وجوابه ظاهرين معاً للجميع.</p>
 
 <input type="text" id="askerName" placeholder="الاسم الكريم (اختياري)" />
 <textarea id="questionText" rows="3" placeholder="اكتب سؤالك بوضوح هنا..."></textarea>
@@ -589,13 +589,13 @@ function toggleAdmin() {
 if (isAdmin) {
 isAdmin = false;
 document.body.classList.remove('is-admin');
-document.getElementById('adminToggleBtn').textContent = "🔒 دخول الإدارة / أستاذ حسن سلمان";
+document.getElementById('adminToggleBtn').textContent = "🔒 دخول الإدارة / الاخ حسن سلمان";
 document.getElementById('adminToggleBtn').classList.remove('admin-active');
 renderQuestions();
 return;
 }
 
-const pin = prompt("أدخل الرمز السري الخاص بالإدارة / أستاذ حسن سلمان:");
+const pin = prompt("أدخل الرمز السري الخاص بالإدارة / الاخ حسن سلمان:");
 if (pin === ADMIN_PIN) {
 isAdmin = true;
 document.body.classList.add('is-admin');
@@ -764,11 +764,11 @@ const qDate = q.date || '';
 const hasAnswer = Boolean(q.answer && String(q.answer).trim());
 
 const answerHtml = hasAnswer
-? '<div class="answer-box"><span class="badge-answerer">إجابة أستاذ حسن سلمان</span><p style="margin:0.5rem 0 0; white-space:pre-line;">' + q.answer + '</p></div>'
-: '<div class="answer-pending-box">⏳ بانتظار إجابة أستاذ حسن سلمان...</div>';
+? '<div class="answer-box"><span class="badge-answerer">إجابة الاخ حسن سلمان</span><p style="margin:0.5rem 0 0; white-space:pre-line;">' + q.answer + '</p></div>'
+: '<div class="answer-pending-box">⏳ بانتظار إجابة الاخ حسن سلمان...</div>';
 
 const adminHtml = isAdmin
-? '<div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1;"><textarea id="ans-input-' + q.id + '" rows="2" placeholder="اكتب أو عدّل إجابة أستاذ حسن سلمان هنا...">' + (q.answer || "") + '</textarea><button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer(\'' + q.id + '\')">حفظ الإجابة</button></div>'
+? '<div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px dashed #cbd5e1;"><textarea id="ans-input-' + q.id + '" rows="2" placeholder="اكتب أو عدّل إجابة الاخ حسن سلمان هنا...">' + (q.answer || "") + '</textarea><button class="btn" style="padding:0.4rem 0.9rem; font-size:0.85rem;" onclick="saveAnswer(\'' + q.id + '\')">حفظ الإجابة</button></div>'
 : '';
 
 return '<div class="qa-item"><div class="qa-pair-grid"><div class="question-box"><div class="q-header"><span>👤 <strong>' + qName + '</strong></span><span>' + qDate + '</span></div><p class="q-text">' + qText + '</p></div>' + answerHtml + '</div>' + adminHtml + '</div>';
@@ -806,7 +806,7 @@ const box = document.getElementById(boxId);
 if (box) box.style.display = 'none';
 
 renderQuestions();
-alert("✅ تم إرسال سؤالك بنجاح! سيظهر في قسم (أسئلة وأجوبة) ليجيب عنه أستاذ حسن سلمان.");
+alert("✅ تم إرسال سؤالك بنجاح! سيظهر في قسم (أسئلة وأجوبة) ليجيب عنه الاخ حسن سلمان.");
 await postAction({ action: "addQuestion", id: newQ.id, name: newQ.name, question: newQ.question, answer: newQ.answer, date: newQ.date });
 }
 
